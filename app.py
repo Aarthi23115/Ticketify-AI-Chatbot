@@ -38,10 +38,25 @@ HTML = """
 <html>
 <head>
     <title>Ticketify AI Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: "Segoe UI", system-ui, sans-serif; background: #ffffff; color: #111827;
+               max-width: 760px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+        h1 { color: #1d4ed8; margin-bottom: 4px; }
+        p.sub { color: #4b5563; margin-top: 0; }
+        form { display: flex; gap: 8px; margin: 20px 0; }
+        input { flex: 1; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 15px; }
+        input:focus { outline: 2px solid #1d4ed8; }
+        button { padding: 10px 20px; border: 0; border-radius: 10px; background: #1d4ed8; color: #fff;
+                 font-size: 15px; font-weight: 600; cursor: pointer; }
+        .box { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
+        .label { color: #1d4ed8; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+        .answer { white-space: pre-wrap; }
+    </style>
 </head>
 <body>
     <h1>Ticketify AI Chatbot</h1>
-    <p>Ask me anything about the Ticketify project!</p>
+    <p class="sub">Ask me anything about the Ticketify project!</p>
 
     <form method="POST">
         <input
@@ -54,8 +69,8 @@ HTML = """
     </form>
 
     {% if question %}
-        <p><strong>Your question:</strong> {{ question }}</p>
-        <p><strong>AI Answer:</strong> {{ answer }}</p>
+        <div class="box"><div class="label">Your question</div>{{ question }}</div>
+        <div class="box"><div class="label">AI Answer</div><div class="answer">{{ answer }}</div></div>
     {% endif %}
 </body>
 </html>

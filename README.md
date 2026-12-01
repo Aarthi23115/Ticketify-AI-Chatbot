@@ -9,6 +9,8 @@ A Retrieval-Augmented Generation (RAG) chatbot that answers questions about the 
 
 > **Main project:** [Ticketify](https://github.com/Aarthi23115/Ticketify-) is the Django event-booking platform this chatbot explains.
 
+![Chatbot answering a question about Ticketify, with source files listed](docs/screenshots/chatbot-answer.png)
+
 ---
 
 ## Problem statement
@@ -121,9 +123,17 @@ python sync_context.py ../Ticketify-
 python build_index.py
 ```
 
+## Screenshots
+
+| Home | Answer from the retrieved chunks, with sources |
+|---|---|
+| ![Home](docs/screenshots/chatbot-home.png) | ![Answer](docs/screenshots/chatbot-answer.png) |
+
+Both screenshots come from the running app with a real LLM response.
+
 ## Limitations and future improvements
 
-- **Simple page:** plain HTML form; answers are shown as plain text (no markdown rendering).
+- **Markdown shown as text:** the LLM's markdown (`**bold**`, `*` lists) is shown as raw characters; rendering it safely is a next step.
 - **No conversation memory:** each question is answered on its own.
 - **Manual index rebuild:** `build_index.py` must be run again when Ticketify's files change.
 - **Fixed settings:** chunk size, overlap and top-k are fixed in the code; tuning them and adding evaluation is a next step.
