@@ -6,13 +6,21 @@ Usage:
 
 The path is the root of the Ticketify repository (the folder that contains
 README.md and the Ticketify/ Django project). Run this whenever Ticketify's
-code changes, then commit the updated context/ folder.
+code changes, then run build_index.py and commit context/ and
+ticketify_faiss_index/.
 """
 import shutil
 import sys
 from pathlib import Path
 
-from app import CONTEXT_FILES
+# Files the chatbot uses (key -> path inside the Ticketify Django project)
+CONTEXT_FILES = {
+    "readme": "README.md",
+    "models": "events/models.py",
+    "views": "events/views.py",
+    "api_views": "events/api_views.py",
+    "qr_service": "events/services/qr_service.py",
+}
 
 DEST = Path(__file__).resolve().parent / "context"
 
