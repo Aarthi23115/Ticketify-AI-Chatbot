@@ -1,8 +1,11 @@
 
+import html
 import os
+import re
 from pathlib import Path
 
 from flask import Flask, render_template_string, request
+from markupsafe import Markup
 from dotenv import load_dotenv
 from google import genai
 from langchain_community.vectorstores import FAISS
@@ -32,6 +35,40 @@ vector_store = FAISS.load_local(
 
 print("Ticketify RAG vector database loaded successfully!")
 
+
+def format_answer(text):
+    """Show the LLM's simple markdown (**bold**, `code`, * lists) as HTML.
+
+    The text is HTML-escaped first, so nothing from the LLM can inject
+    its own tags; only the formatting added here becomes real HTML.
+    """
+    def inline(line):
+        line = html.escape(line)
+        line = re.sub(r"`([^`]+)`", r"<code>\1</code>", line)
+        line = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", line)
+        return line
+
+    parts = []
+    in_list = False
+    for raw in text.splitlines():
+        bullet = re.match(r"^(\s*)[*-]\s+(.*)$", raw)
+        if bullet:
+            if not in_list:
+                parts.append("<ul>")
+                in_list = True
+            nested = ' class="nested"' if len(bullet.group(1)) >= 2 else ""
+            parts.append(f"<li{nested}>{inline(bullet.group(2))}</li>")
+            continue
+        if in_list:
+            parts.append("</ul>")
+            in_list = False
+        if raw.strip():
+            parts.append(f"<p>{inline(raw.strip())}</p>")
+    if in_list:
+        parts.append("</ul>")
+    return Markup("\n".join(parts))
+
+
 # Webpage design
 HTML = """
 <!DOCTYPE html>
@@ -51,7 +88,11 @@ HTML = """
                  font-size: 15px; font-weight: 600; cursor: pointer; }
         .box { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
         .label { color: #1d4ed8; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-        .answer { white-space: pre-wrap; }
+        .answer p { margin: 6px 0; }
+        .answer ul { margin: 6px 0; padding-left: 22px; }
+        .answer li { margin: 3px 0; }
+        .answer li.nested { margin-left: 22px; list-style: circle; }
+        .answer code { background: #eff4ff; color: #1d4ed8; padding: 1px 6px; border-radius: 6px; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -99,7 +140,7 @@ def home():
     return render_template_string(
         HTML,
         question=question,
-        answer=answer
+        answer=format_answer(answer) if answer else ""
     )
 
 if __name__ == "__main__":

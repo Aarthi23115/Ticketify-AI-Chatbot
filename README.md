@@ -28,6 +28,7 @@ Reading every file takes time, and a general chatbot often makes up details abou
 - **Semantic search:** for each question, the 8 most similar chunks are retrieved with their similarity distance.
 - **Grounded answers:** the LLM is told to answer only from the retrieved context, and to say the information is not documented otherwise.
 - **Sources:** every answer lists the files it came from.
+- **Formatted answers:** bold text, code names and bullet lists are shown properly. The answer is HTML-escaped first, so the LLM cannot inject its own HTML.
 
 ## Tech stack
 
@@ -133,7 +134,6 @@ Both screenshots come from the running app with a real LLM response.
 
 ## Limitations and future improvements
 
-- **Markdown shown as text:** the LLM's markdown (`**bold**`, `*` lists) is shown as raw characters; rendering it safely is a next step.
 - **No conversation memory:** each question is answered on its own.
 - **Manual index rebuild:** `build_index.py` must be run again when Ticketify's files change.
 - **Fixed settings:** chunk size, overlap and top-k are fixed in the code; tuning them and adding evaluation is a next step.
